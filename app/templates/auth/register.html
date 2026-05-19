@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Регистрация | SportShop{% endblock %}
+{% block content %}
+<section class="section-head">
+    <p class="eyebrow">Новый покупатель</p>
+    <h1>Регистрация</h1>
+</section>
+
+{% if register_errors %}
+    <div class="form-errors" role="alert">
+        {% for err in register_errors %}
+            <p>{{ err }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<form action="/register" method="post" class="form-grid">
+    <label>Логин<input name="username" required autocomplete="username"></label>
+    <label>Пароль<input name="password" type="password" required minlength="4" autocomplete="new-password"></label>
+    <label>ФИО<input name="full_name" required autocomplete="name"></label>
+    <label>Телефон<input name="phone" type="tel" required placeholder="+79161234567" autocomplete="tel"></label>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>
+        Сколько будет {{ captcha_question }}?
+        <input name="captcha_answer" type="number" required inputmode="numeric" autocomplete="off">
+    </label>
+    <input type="hidden" name="captcha_token" value="{{ captcha_token }}">
+    <button class="button button-wide" type="submit">Зарегистрироваться</button>
+</form>
+{% endblock %}

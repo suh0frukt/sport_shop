@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Админка | SportShop{% endblock %}
+{% block content %}
+<section class="section-head admin-head">
+    <div>
+        <p class="eyebrow">Админ-панель</p>
+        <h1>Статистика продаж</h1>
+    </div>
+    <div class="admin-head-actions">
+        <a class="button" href="/admin/references">Справочники</a>
+        <a class="button" href="/admin/products/new">Добавить товар</a>
+    </div>
+</section>
+
+<section class="stats">
+    <div><span>Заказов</span><strong>{{ orders_count }}</strong></div>
+    <div><span>Выручка</span><strong>{{ revenue | money }} ₽</strong></div>
+    <div><span>Продано единиц</span><strong>{{ sold_items }}</strong></div>
+    <div><span>Товаров</span><strong>{{ products_count }}</strong></div>
+    <div><span>Пользователей</span><strong>{{ users_count }}</strong></div>
+</section>
+
+<section class="section-block">
+    <h2>Управление товарами</h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Товар</th><th>Категория</th><th>Бренд</th><th>Вариант</th><th>Действия</th></tr></thead>
+            <tbody>
+                {% for product in products %}
+                    {% set variant = product.variants[0] if product.variants else none %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category.name }}</td>
+                        <td>{{ product.brand.name }}{% if product.brand.country %} · {{ product.brand.country.name }}{% endif %}</td>
+                        <td>
+                            {% if variant %}
+                                {{ variant.color.name }}, {{ variant.size.name }}, {{ variant.price | money }} ₽
+                            {% else %}
+                                Нет варианта
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="small-button" href="/admin/products/{{ product.id }}/edit">Редактировать</a>
+                                <form action="/admin/products/{{ product.id }}/delete" method="post">
+                                    <button class="small-button danger" type="submit">Удалить</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="admin-columns">
+    <div>
+        <h2>Последние заказы</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>№</th><th>Покупатель</th><th>Статус</th><th>Сумма</th></tr></thead>
+                <tbody>
+                    {% for order in latest_orders %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>{{ order.customer.full_name }}</td>
+                            <td>{{ order.status.name }}</td>
+                            <td>{{ order.total_amount | money }} ₽</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4">Заказов пока нет.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div>
+        <h2>Топ товаров</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Товар</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+                <tbody>
+                    {% for name, qty, amount in top_products %}
+                        <tr><td>{{ name }}</td><td>{{ qty }}</td><td>{{ amount | money }} ₽</td></tr>
+                    {% else %}
+                        <tr><td colspan="3">Статистика появится после продаж.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

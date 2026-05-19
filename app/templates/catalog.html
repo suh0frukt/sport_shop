@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Каталог | SportShop{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Спортивный магазин</p>
+        <h1>Товары для тренировок, бега и командных игр</h1>
+    </div>
+</section>
+
+<section class="toolbar">
+    <form class="filters" method="get" id="catalog-filter-form">
+        <label>
+            Поиск
+            <input name="q" value="{{ selected_q }}" placeholder="Название, бренд, описание">
+        </label>
+        <label>
+            Раздел
+            <select name="category_id" id="catalog-category-select">
+                <option value="">Все разделы</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Цвет
+            <select name="color_id">
+                <option value="">Все цвета</option>
+                {% for color in colors %}
+                    <option value="{{ color.id }}" {% if selected_color == color.id %}selected{% endif %}>{{ color.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Бренд
+            <select name="brand_id">
+                <option value="">Все бренды</option>
+                {% for brand in brands %}
+                    <option value="{{ brand.id }}" {% if selected_brand == brand.id %}selected{% endif %}>{{ brand.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Страна бренда
+            <select name="country_id">
+                <option value="">Все страны</option>
+                {% for country in countries %}
+                    <option value="{{ country.id }}" {% if selected_country == country.id %}selected{% endif %}>{{ country.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Размер
+            <select name="size_id" id="catalog-size-select" {% if not selected_category %}disabled{% endif %}>
+                <option value="">Все</option>
+                {% for size in sizes %}
+                    <option value="{{ size.id }}" {% if selected_size == size.id %}selected{% endif %}>{{ size.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div id="catalog-attribute-filters" class="catalog-attribute-panel{% if not attribute_types %} catalog-attribute-panel--empty{% endif %}" aria-label="Дополнительные фильтры по разделу">
+            {% for attribute_type in attribute_types %}
+                <fieldset class="filter-group">
+                    <legend>{{ attribute_type.name }}</legend>
+                    {% for value in attribute_type.values %}
+                        <label class="check-row">
+                            <input type="checkbox" name="attribute_value_ids" value="{{ value.id }}" {% if value.id in selected_attribute_values %}checked{% endif %}>
+                            {{ value.value }}
+                        </label>
+                    {% endfor %}
+                </fieldset>
+            {% endfor %}
+        </div>
+        <button class="button" type="submit">Показать</button>
+    </form>
+</section>
+
+<section class="grid products">
+    {% for product in products %}
+        {% set min_price = product.variants | map(attribute='price') | min %}
+        {% set total_stock = product.variants | sum(attribute='stock_quantity') %}
+        <article class="product-card">
+            <a href="/product/{{ product.id }}" class="product-card__media">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+            </a>
+            <div class="product-body">
+                <div class="meta">{{ product.category.name }} · {{ product.brand.name }}{% if product.brand.country %} · {{ product.brand.country.name }}{% endif %}</div>
+                <h2><a href="/product/{{ product.id }}">{{ product.name }}</a></h2>
+                <p>{{ product.short_description }}</p>
+                <div class="tags">
+                    {% for attribute in product.attributes %}
+                        <span>{{ attribute.attribute_value.attribute_type.name }}: {{ attribute.attribute_value.value }}</span>
+                    {% endfor %}
+                </div>
+                <div class="swatches">
+                    {% for variant in product.variants %}
+                        <span title="{{ variant.color.name }} / {{ variant.size.name }}" style="background: {{ variant.color.hex_code }}"></span>
+                    {% endfor %}
+                </div>
+                <div class="product-card__row">
+                    <div class="row">
+                        <span class="product-card__price">{{ min_price | money }} ₽</span>
+                        <span class="product-card__stock">{{ total_stock }} {{ product.unit.short_name }}.</span>
+                    </div>
+                </div>
+                <a class="product-card__cta" href="/product/{{ product.id }}">Подробнее о товаре</a>
+            </div>
+        </article>
+    {% else %}
+        <p class="empty">По выбранным фильтрам товаров нет.</p>
+    {% endfor %}
+</section>
+{% endblock %}

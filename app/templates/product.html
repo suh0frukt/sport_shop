@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | SportShop{% endblock %}
+{% block content %}
+<section class="product-detail">
+    <figure class="product-gallery">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+    </figure>
+    <div class="detail-panel">
+        <p class="eyebrow">{{ product.category.name }} · {{ product.brand.name }}{% if product.brand.country %} · {{ product.brand.country.name }}{% endif %}</p>
+        <h1>{{ product.name }}</h1>
+        <p class="lead">{{ product.short_description }}</p>
+        <h2 class="detail-section-title">Описание</h2>
+        <div class="product-prose">
+            <p>{{ product.description }}</p>
+        </div>
+        <h2 class="detail-section-title">Характеристики</h2>
+        <dl class="specs">
+            <div><dt>Материал</dt><dd>{{ product.material }}</dd></div>
+            {% for attribute in product.attributes %}
+                <div>
+                    <dt>{{ attribute.attribute_value.attribute_type.name }}</dt>
+                    <dd>{{ attribute.attribute_value.value }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+        {% if current_user and current_user.role.name == "admin" %}
+            <p class="muted-buy-hint">Покупки через витрину недоступны для учётной записи администратора.</p>
+        {% else %}
+        <form action="/cart/add" method="post" class="buy-form">
+            {% if current_user %}
+                <input type="hidden" name="next" value="/product/{{ product.id }}">
+            {% endif %}
+            <label>
+                Вариант
+                <select name="variant_id" id="product-variant-select" required>
+                    {% for variant in product.variants %}
+                        <option value="{{ variant.id }}" data-stock="{{ variant.stock_quantity }}" {% if variant.stock_quantity <= 0 %}disabled{% endif %}>
+                            {{ variant.color.name }}, {{ variant.size.name }} — {{ variant.price | money }} ₽, остаток {{ variant.stock_quantity }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Количество
+                <input name="quantity" id="product-quantity-input" type="number" min="1" value="1">
+            </label>
+            {% if current_user %}
+                <button class="button button-wide" type="submit">Добавить в корзину</button>
+            {% else %}
+                <a class="button button-wide" href="/login?next=/product/{{ product.id }}">Войти, чтобы купить</a>
+            {% endif %}
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

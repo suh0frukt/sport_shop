@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SportShop{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/styles.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">SportShop</a>
+        <nav class="nav">
+            <a href="/">Каталог</a>
+            {% if current_user %}
+                {% if current_user.role.name == "admin" %}
+                    <a href="/admin">Админка</a>
+                {% else %}
+                    <a href="/account/orders">Мои заказы</a>
+                    <a href="/cart">Корзина</a>
+                {% endif %}
+                <a href="/logout">{{ current_user.username }} · Выйти</a>
+            {% else %}
+                <a href="/login">Вход</a>
+                <a href="/register">Регистрация</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="page">
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{{ url_for('static', path='/js/app.js') }}"></script>
+</body>
+</html>

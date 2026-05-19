@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Мои заказы | SportShop{% endblock %}
+{% block content %}
+<section class="section-head">
+    <h1>Мои заказы</h1>
+    <p class="muted">История покупок привязана к вашему аккаунту.</p>
+</section>
+
+<section class="table-wrap">
+    <table class="orders-table">
+        <thead>
+            <tr>
+                <th scope="col">№</th>
+                <th scope="col">Товары</th>
+                <th scope="col">Дата</th>
+                <th scope="col">Статус</th>
+                <th scope="col">Сумма</th>
+                <th scope="col"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                {% set pv = order|order_previews %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td class="orders-col-thumbs">
+                        <div class="order-preview-thumbs">
+                            {% for t in pv.thumbs %}
+                                <a href="/product/{{ t.id }}" class="order-thumb-link" title="Открыть товар">
+                                    <img class="order-thumb" src="{{ t.src }}" alt="" width="44" height="44" loading="lazy">
+                                </a>
+                            {% endfor %}
+                            {% if pv.more > 0 %}
+                                <span class="order-thumb-more" title="Ещё позиций">+{{ pv.more }}</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>{{ order.created_at.strftime("%d.%m.%Y %H:%M") }}</td>
+                    <td>{{ order.status.name }}</td>
+                    <td>{{ order.total_amount | money }} ₽</td>
+                    <td><a href="/order/{{ order.id }}">Подробнее</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6">У вас пока нет заказов.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+<p><a class="button" href="/">В каталог</a></p>
+{% endblock %}

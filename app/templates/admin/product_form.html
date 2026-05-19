@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Редактирование товара{% else %}Новый товар{% endif %} | SportShop{% endblock %}
+{% block content %}
+<section class="section-head">
+    <h1>{% if is_edit %}Редактирование товара{% else %}Добавление товара{% endif %}</h1>
+</section>
+
+<form action="{{ form_action }}" method="post" class="form-grid" enctype="multipart/form-data">
+    <label>Название<input name="name" value="{{ product.name if product else '' }}" required></label>
+    <label>Краткое описание<input name="short_description" value="{{ product.short_description if product else '' }}" required></label>
+    <label>
+        Фотография товара
+        <input name="photo" type="file" accept="image/*" {% if not is_edit %}required{% endif %}>
+    </label>
+    <label>
+        Категория
+        <select name="category_id" required>
+            {% for category in categories %}
+                <option value="{{ category.id }}" {% if product and product.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Бренд
+        <select name="brand_id" required>
+            {% for brand in brands %}
+                <option value="{{ brand.id }}" {% if product and product.brand_id == brand.id %}selected{% endif %}>{{ brand.name }}{% if brand.country %} — {{ brand.country.name }}{% endif %}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Единица измерения
+        <select name="unit_id" required>
+            {% for unit in units %}
+                <option value="{{ unit.id }}"
+                        data-category-ids="{% for link in unit.categories %}{{ link.category_id }}{% if not loop.last %},{% endif %}{% endfor %}"
+                        {% if product and product.unit_id == unit.id %}selected{% endif %}>
+                    {{ unit.name }} ({{ unit.short_name }})
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Цвет
+        <select name="color_id" required>
+            {% for color in colors %}
+                <option value="{{ color.id }}" {% if variant and variant.color_id == color.id %}selected{% endif %}>{{ color.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Размер
+        <select name="size_id" required>
+            {% for size in sizes %}
+                <option value="{{ size.id }}"
+                        data-category-id="{{ size.category_id }}"
+                        {% if variant and variant.size_id == size.id %}selected{% endif %}>
+                    {{ size.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Цена<input name="price" type="number" min="0" step="0.01" value="{{ variant.price if variant else '' }}" required></label>
+    <label>Остаток<input name="stock_quantity" type="number" min="0" value="{{ variant.stock_quantity if variant else '' }}" required></label>
+    <label>Материал<input name="material" value="{{ product.material if product else '' }}" required></label>
+    <fieldset class="wide attribute-admin">
+        <legend>Нормализованные характеристики</legend>
+        {% for attribute_type in attribute_types %}
+            <div class="attribute-group" data-category-id="{{ attribute_type.category_id }}">
+                <strong>{{ attribute_type.category.name }} · {{ attribute_type.name }}</strong>
+                {% for value in attribute_type.values %}
+                    <label class="check-row">
+                        <input type="checkbox" name="attribute_value_ids" value="{{ value.id }}" {% if value.id in selected_attribute_values %}checked{% endif %}>
+                        {{ value.value }}
+                    </label>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </fieldset>
+    <label class="wide">Описание<textarea name="description" rows="5" required>{{ product.description if product else '' }}</textarea></label>
+    <button class="button button-wide" type="submit">{% if is_edit %}Сохранить изменения{% else %}Сохранить товар{% endif %}</button>
+</form>
+{% endblock %}

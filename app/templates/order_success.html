@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Заказ №{{ order.id }} | SportShop{% endblock %}
+{% block content %}
+<section class="success">
+    <p class="eyebrow">Заказ №{{ order.id }}</p>
+    <h1>{% if current_user and current_user.role.name != "admin" %}Ваш заказ{% else %}Заказ{% endif %}</h1>
+    <p>{{ order.customer.full_name }}, сумма заказа {{ order.total_amount | money }} ₽, статус: {{ order.status.name }}.</p>
+    <p>
+        Доставка: {{ order.delivery_address.region.name }},
+        {{ order.delivery_address.settlement.name }},
+        {{ order.delivery_address.street.street_type }} {{ order.delivery_address.street.name }},
+        дом {{ order.delivery_address.house }}
+        {% if order.delivery_address.apartment %}, кв. {{ order.delivery_address.apartment }}{% endif %}
+    </p>
+    <h2 class="section-sub">Состав заказа</h2>
+    <div class="table-wrap">
+        <table class="order-lines-table">
+            <thead>
+                <tr><th scope="col"></th><th scope="col">Товар</th><th scope="col">Вариант</th><th scope="col">Кол-во</th><th scope="col">Цена</th><th scope="col">Сумма</th></tr>
+            </thead>
+            <tbody>
+                {% for line in order.items %}
+                    <tr>
+                        <td class="cart-col-photo">
+                            <a href="/product/{{ line.variant.product.id }}" class="cart-thumb-link" title="Открыть товар">
+                                <img class="cart-thumb" src="{{ line.variant.product.image_url }}" alt="" width="56" height="56" loading="lazy">
+                            </a>
+                        </td>
+                        <td class="cart-col-name">
+                            <a class="cart-product-name" href="/product/{{ line.variant.product.id }}">{{ line.variant.product.name }}</a>
+                        </td>
+                        <td>{{ line.variant.color.name }}, {{ line.variant.size.name }}</td>
+                        <td>{{ line.quantity }}</td>
+                        <td>{{ line.unit_price | money }} ₽</td>
+                        <td>{{ (line.unit_price * line.quantity) | money }} ₽</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="row-actions">
+        {% if current_user and current_user.role.name != "admin" %}
+            <a class="button" href="/account/orders">Все заказы</a>
+        {% endif %}
+        <a class="button button-secondary" href="/">В каталог</a>
+    </p>
+</section>
+{% endblock %}

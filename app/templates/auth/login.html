@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Вход | SportShop{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div>
+        <p class="eyebrow">Аккаунт</p>
+        <h1>Вход в магазин</h1>
+    </div>
+    <form action="/login" method="post" class="form-grid auth-form">
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if login_error %}
+            <div class="form-errors" role="alert"><p>{{ login_error }}</p></div>
+        {% endif %}
+        <label>Логин<input name="username" required autocomplete="username"></label>
+        <label>Пароль<input name="password" type="password" required autocomplete="current-password"></label>
+        <label>
+            Сколько будет {{ captcha_question }}?
+            <input name="captcha_answer" type="number" required inputmode="numeric" autocomplete="off">
+        </label>
+        <input type="hidden" name="captcha_token" value="{{ captcha_token }}">
+        <button class="button button-wide" type="submit">Войти</button>
+        <a class="muted-link" href="/register">Создать аккаунт покупателя</a>
+    </form>
+</section>
+{% endblock %}

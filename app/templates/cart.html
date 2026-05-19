@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Корзина | SportShop{% endblock %}
+{% block content %}
+<section class="section-head">
+    <h1>Корзина</h1>
+    <p><span id="cart-summary-count">{{ count }}</span> позиций на сумму <span id="cart-summary-total">{{ total | money }}</span> ₽</p>
+</section>
+
+{% if cart.items %}
+    <div class="table-wrap" id="cart-table-wrap">
+        <table id="cart-table" class="cart-table">
+            <thead>
+                <tr>
+                    <th class="cart-col-photo" scope="col"></th>
+                    <th scope="col">Товар</th>
+                    <th scope="col">Вариант</th>
+                    <th scope="col">Цена</th>
+                    <th scope="col">Количество</th>
+                    <th scope="col">Сумма</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart.items %}
+                    <tr class="cart-row" data-item-id="{{ item.id }}" data-unit-price="{{ item.variant.price }}" data-stock-max="{{ item.variant.stock_quantity }}">
+                        <td class="cart-col-photo">
+                            <a href="/product/{{ item.variant.product.id }}" class="cart-thumb-link" title="Открыть товар">
+                                <img class="cart-thumb" src="{{ item.variant.product.image_url }}" alt="" width="56" height="56" loading="lazy">
+                            </a>
+                        </td>
+                        <td class="cart-col-name">
+                            <a class="cart-product-name" href="/product/{{ item.variant.product.id }}">{{ item.variant.product.name }}</a>
+                        </td>
+                        <td>{{ item.variant.color.name }}, {{ item.variant.size.name }}</td>
+                        <td>{{ item.variant.price | money }} ₽</td>
+                        <td>
+                            <form action="/cart/update" method="post" class="inline-form cart-qty-form">
+                                <input type="hidden" name="item_id" value="{{ item.id }}">
+                                <input name="quantity" type="number" min="0" max="{{ item.variant.stock_quantity }}" value="{{ item.quantity }}" class="cart-qty-input">
+                            </form>
+                        </td>
+                        <td><span class="cart-line-total">{{ (item.quantity * item.variant.price) | money }}</span> ₽</td>
+                        <td>
+                            <button type="button" class="small-button danger cart-remove-btn" data-item-id="{{ item.id }}">Удалить</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="actions">
+        <a class="button" href="/checkout">Оформить заказ</a>
+    </div>
+{% else %}
+    <p class="empty">Корзина пока пустая.</p>
+{% endif %}
+{% endblock %}

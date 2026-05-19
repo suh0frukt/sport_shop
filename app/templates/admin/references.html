@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Справочники | SportShop{% endblock %}
+{% block content %}
+<section class="section-head admin-head">
+    <div>
+        <h1>Справочники</h1>
+    </div>
+    <a class="button" href="/admin">К админке</a>
+</section>
+
+<section class="section-block">
+    <h2>Новый тип товара (категория)</h2>
+    <form action="/admin/references/category" method="post" class="form-grid">
+        <label>Название<input name="name" required placeholder="Например, Эспандеры"></label>
+        <label>
+            Родительский раздел
+            <select name="parent_id">
+                <option value="">Корень (верхний уровень)</option>
+                {% for c in categories %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Единица для товаров в категории
+            <select name="unit_id" required>
+                {% for u in units %}
+                    <option value="{{ u.id }}">{{ u.name }} ({{ u.short_name }})</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="wide">Варианты размера (по одному в строке, необязательно)<textarea name="size_lines" rows="4" placeholder="S&#10;M&#10;L"></textarea></label>
+        <button class="button" type="submit">Создать категорию</button>
+    </form>
+</section>
+
+<section class="section-block">
+    <h2>Новая страна (для брендов)</h2>
+    <form action="/admin/references/country" method="post" class="form-grid">
+        <label>Название страны<input name="name" required placeholder="Например, Япония"></label>
+        <button class="button" type="submit">Добавить страну</button>
+    </form>
+</section>
+
+<section class="section-block">
+    <h2>Новый бренд</h2>
+    <form action="/admin/references/brand" method="post" class="form-grid">
+        <label>Название бренда<input name="name" required placeholder="Например, NovaFit"></label>
+        <label>
+            Страна (необязательно)
+            <select name="country_id">
+                <option value="">Не указана</option>
+                {% for c in countries %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="button" type="submit">Создать бренд</button>
+    </form>
+</section>
+
+<section class="section-block">
+    <h2>Новая единица измерения</h2>
+    <form action="/admin/references/unit" method="post" class="form-grid">
+        <label>Название<input name="name" required placeholder="штука"></label>
+        <label>Кратко<input name="short_name" required placeholder="шт"></label>
+        <button class="button" type="submit">Создать единицу</button>
+    </form>
+</section>
+
+<section class="section-block">
+    <h2>Новая характеристика</h2>
+    {% if leaf_categories %}
+    <form action="/admin/references/characteristic" method="post" class="form-grid">
+        <label>
+            Категория (без подкатегорий)
+            <select name="category_id" required>
+                {% for c in leaf_categories %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Название характеристики<input name="type_name" required placeholder="Материал"></label>
+        <label class="wide">Значения (по одному в строке)<textarea name="value_lines" rows="5" required placeholder="Хлопок&#10;Полиэстер"></textarea></label>
+        <button class="button" type="submit">Создать характеристику</button>
+    </form>
+    {% else %}
+    <p class="empty">Нет конечных категорий для привязки характеристик.</p>
+    {% endif %}
+</section>
+{% endblock %}
